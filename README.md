@@ -170,7 +170,34 @@ See [`docs/execution-guide.md`](docs/execution-guide.md) for exact startup order
 
 ---
 
-## 8. Testing & Documentation
+## 8. Application Screenshots
+
+### Authentication
+| Sign In (with Demo Role Quick-Fill) | Customer Registration |
+|---|---|
+| ![Login](ScreenShots/Login/Login.png) | ![Register](ScreenShots/Login/Register.png) |
+
+### Customer Portal
+| My Products & Synthetic Accounts | Raise a Service Request |
+|---|---|
+| ![Customer Products](ScreenShots/CustomerProfile/CustomerProducts.png) | ![Raise Request](ScreenShots/CustomerProfile/CustomerRaiseRequest.png) |
+
+| My Requests & Status Tracking |
+|---|
+| ![Customer My Requests](ScreenShots/CustomerProfile/CustomerMyRequest.png) |
+
+### Agent, Supervisor & Admin Portals
+| Agent Assigned Ticket Queue | Supervisor Operations Dashboard |
+|---|---|
+| ![Agent Assigned Tickets](ScreenShots/AgentProfile/AgentTicketsAssinged.png) | ![Supervisor Dashboard](ScreenShots/SupervisorProfile/Dashboard.png) |
+
+| Supervisor SLA Escalation Queue | Admin Console (Roles & SLA Policies) |
+|---|---|
+| ![SLA Escalations](ScreenShots/SupervisorProfile/SLAEscalations.png) | ![Admin Console](ScreenShots/AdminProfile/AdminConsole.png) |
+
+---
+
+## 9. Testing & Documentation
 - **Backend Unit Tests**: `CustomerAuthServiceTest` (`customer-service`) & `TicketWorkflowServiceTest` (`case-management-service`).
 - **Docs**: [`docs/architecture.md`](docs/architecture.md) • [`docs/api-documentation.md`](docs/api-documentation.md) • [`docs/execution-guide.md`](docs/execution-guide.md) • [`docs/docker-guide.md`](docs/docker-guide.md) • [`docs/test-cases.md`](docs/test-cases.md)
 
