@@ -1,0 +1,28 @@
+# Compiled / build output
+**/target/
+**/build/
+**/dist/
+**/out-tsc/
+**/.angular/
+
+# Dependencies
+**/node_modules/
+
+# Environment & secrets
+.env
+.env.local
+application-local.properties
+application-local.yml
+
+# IDE & OS metadata
+.idea/
+*.iml
+.vscode/
+.metadata/
+.settings/
+.classpath
+.project
+.factorypath
+.DS_Store
+Thumbs.db
+*.log

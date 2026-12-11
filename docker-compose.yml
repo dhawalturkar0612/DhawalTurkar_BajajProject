@@ -1,0 +1,149 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: finserve360-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-CHANGE_ME_MYSQL_ROOT_PASSWORD}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/init-databases.sql:/docker-entrypoint-initdb.d/01-init-databases.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-CHANGE_ME_MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - finserve-net
+
+  eureka-server:
+    build: ./Backend/eureka-server
+    container_name: finserve360-eureka
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8761/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks:
+      - finserve-net
+
+  customer-service:
+    build: ./Backend/customer-service
+    container_name: finserve360-customer
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: ${DB_USERNAME:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-CHANGE_ME_MYSQL_ROOT_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:-CHANGE_ME_SUPER_SECRET_JWT_KEY_AT_LEAST_32_CHARS_LONG_2026}
+      EUREKA_URI: http://eureka-server:8761/eureka/
+    ports:
+      - "8081:8081"
+    networks:
+      - finserve-net
+
+  product-service:
+    build: ./Backend/product-service
+    container_name: finserve360-product
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: ${DB_USERNAME:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-CHANGE_ME_MYSQL_ROOT_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:-CHANGE_ME_SUPER_SECRET_JWT_KEY_AT_LEAST_32_CHARS_LONG_2026}
+      EUREKA_URI: http://eureka-server:8761/eureka/
+    ports:
+      - "8082:8082"
+    networks:
+      - finserve-net
+
+  notification-service:
+    build: ./Backend/notification-service
+    container_name: finserve360-notification
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: ${DB_USERNAME:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-CHANGE_ME_MYSQL_ROOT_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:-CHANGE_ME_SUPER_SECRET_JWT_KEY_AT_LEAST_32_CHARS_LONG_2026}
+      EUREKA_URI: http://eureka-server:8761/eureka/
+    ports:
+      - "8084:8084"
+    networks:
+      - finserve-net
+
+  case-management-service:
+    build: ./Backend/case-management-service
+    container_name: finserve360-case-management
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+      customer-service:
+        condition: service_started
+      product-service:
+        condition: service_started
+      notification-service:
+        condition: service_started
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: ${DB_USERNAME:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-CHANGE_ME_MYSQL_ROOT_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:-CHANGE_ME_SUPER_SECRET_JWT_KEY_AT_LEAST_32_CHARS_LONG_2026}
+      EUREKA_URI: http://eureka-server:8761/eureka/
+    ports:
+      - "8083:8083"
+    networks:
+      - finserve-net
+
+  api-gateway:
+    build: ./Backend/api-gateway
+    container_name: finserve360-gateway
+    depends_on:
+      eureka-server:
+        condition: service_started
+    environment:
+      EUREKA_URI: http://eureka-server:8761/eureka/
+      CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN:-http://localhost:4200}
+    ports:
+      - "8080:8080"
+    networks:
+      - finserve-net
+
+  finserve360-ui:
+    build: ./Frontend/finserve360-ui
+    container_name: finserve360-ui
+    depends_on:
+      - api-gateway
+    ports:
+      - "4200:80"
+    networks:
+      - finserve-net
+
+volumes:
+  mysql_data:
+
+networks:
+  finserve-net:
+    driver: bridge
